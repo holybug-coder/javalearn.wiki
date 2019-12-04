@@ -31,3 +31,20 @@
 > 同一个实例的多个实例方法上有synchronized，这些方法都是互斥的，同一时间只允许一个线程操作同一个实例的其中的一个synchronized方法
 2. 修饰静态方法，作用于类的Class对象，进入修饰的静态方法前需要先获取类的Class对象的锁
 3. 修饰代码块，需要指定加锁对象(记做lockobj)，在进入同步代码块前需要先获取lockobj的锁
+
+***
+
+# 6. 线程中断
+> 当一个线程处于被阻塞状态或者试图执行一个阻塞操作时，可以使用 Thread.interrupt()方式中断该线程，注意此时将会抛出一个InterruptedException的异常，同时中断状态将会被复位(由中断状态改为非中断状态)
+
+***
+
+# 7. ReentrantLock重入锁
+1. 可重入锁：可重入锁是指同一个线程可以多次获得同一把锁；ReentrantLock和关键字Synchronized都是可重入锁
+2. 可中断锁：可中断锁时指线程在获取锁的过程中，是否可以相应线程中断操作。synchronized是不可中断的，ReentrantLock是可中断的
+3. 公平锁和非公平锁：公平锁是指多个线程尝试获取同一把锁的时候，获取锁的顺序按照线程到达的先后顺序获取，而不是随机插队的方式获取。synchronized是非公平锁，而ReentrantLock是两种都可以实现，不过默认是非公平锁  
+## * ReentrantLock获取锁的过程是可中断的
+`1. ReentrankLock中必须使用实例方法 lockInterruptibly()获取锁时，在线程调用interrupt()方法之后，才会引发 InterruptedException异常`  
+`2. 线程调用interrupt()之后，线程的中断标志会被置为true`  
+`3. 触发InterruptedException异常之后，线程的中断标志有会被清空，即置为false`  
+`4. 所以当线程调用interrupt()引发InterruptedException异常，中断标志的变化是:false->true->false`  
