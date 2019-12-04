@@ -1,2 +1,1 @@
-Keep moving,but don't forget to stop and think sometimes.
-
+JMM(java内存模型)
