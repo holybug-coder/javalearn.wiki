@@ -51,7 +51,7 @@
 9. 关于 InterruptedException异常说一下，看到方法声明上带有 throwsInterruptedException，表示该方法可以相应线程中断，调用线程的interrupt()方法时，这些方法会触发 InterruptedException异常，触发InterruptedException时，线程的中断中断状态会被清除。所以如果程序由于调用 interrupt()方法而触发 InterruptedException异常，线程的标志由默认的false变为ture，然后又变为false
 10. 实例方法tryLock()获会尝试获取锁，会立即返回，返回值表示是否获取成功
 11. 实例方法tryLock(long timeout, TimeUnit unit)会在指定的时间内尝试获取锁，指定的时间内是否能够获取锁，都会返回，返回值表示是否获取锁成功，该方法会响应线程的中断  
-## * ReentrantLock获取锁的过程是可中断的
+* ## ReentrantLock获取锁的过程是可中断的
 `1. ReentrankLock中必须使用实例方法 lockInterruptibly()获取锁时，在线程调用interrupt()方法之后，才会引发 InterruptedException异常`  
 `2. 线程调用interrupt()之后，线程的中断标志会被置为true`  
 `3. 触发InterruptedException异常之后，线程的中断标志有会被清空，即置为false`  
@@ -69,3 +69,25 @@
 7. boolean awaitUntil(Datedeadline) throwsInterruptedException;参数表示超时的截止时间点，方法会释放锁，让当前线程等待，支持唤醒，支持中断。超时之后返回的，结果为false；超时之前被唤醒返回的，结果为true
 8. void signal();会唤醒一个等待中的线程，然后被唤醒的线程会被加入同步队列，去尝试获取锁
 9. void signalAll();会唤醒所有等待中的线程，将所有等待中的线程加入同步队列，然后去尝试获取锁
+
+***
+
+# 9. JUC中的LockSupport工具类
+* ## 3种让线程等待和唤醒的方法
+### 1. 关于Object类中方法使用总结：
+1. wait()/notify()/notifyAll()方法都必须放在同步代码（必须在synchronized内部执行）中执行，需要先获取锁
+2. 线程唤醒的方法（notify、notifyAll）需要在等待的方法（wait）之后执行，等待中的线程才可能会被唤醒，否则无法唤醒
+### 2. 关于Condition中方法使用总结：
+1. 使用Condtion中的线程等待和唤醒方法之前，需要先获取锁。否者会报 IllegalMonitorStateException异常
+2. signal()方法先于await()方法之前调用，线程无法被唤醒
+> Object和Condition的局限性：
+> 1. 2中方式中的让线程等待和唤醒的方法能够执行的先决条件是：线程需要先获取锁
+> 2. 唤醒方法需要在等待方法之后调用，线程才能够被唤醒
+### 3. LockSupport类使用总结：
+> 唤醒方法在等待方法之前执行，线程也能够被唤醒，这点是另外2种方法无法做到的。Object和Condition中的唤醒必须在等待之后调用，线程才能被唤醒。而LockSupport中，唤醒的方法不管是在等待之前还是在等待之后调用，线程都能够被唤醒。
+***
+> LockSupport类可以阻塞当前线程以及唤醒指定被阻塞的线程。主要是通过park()和unpark(thread)方法来实现阻塞和唤醒线程的操作的。
+> 1. 每个线程都有一个许可(permit)，permit只有两个值1和0，默认是0。
+> 2. 当调用unpark(thread)方法，就会将thread线程的许可permit设置成1(注意多次调用unpark方法，不会累加，permit值还是1)。
+> 3. 当调用park()方法，如果当前线程的permit是1，那么将permit设置为0，并立即返回。如果当前线程的permit是0，那么当前线程就会阻塞，直到别的线程将当前线程的permit设置为1时，park方法会被唤醒，然后会将permit再次设置为0，并返回。  
+> **注意：因为permit默认是0，所以一开始调用park()方法，线程必定会被阻塞。调用unpark(thread)方法后，会自动唤醒thread线程，即park方法立即返回。**
