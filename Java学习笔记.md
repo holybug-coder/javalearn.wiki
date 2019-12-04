@@ -42,9 +42,30 @@
 # 7. ReentrantLock重入锁
 1. 可重入锁：可重入锁是指同一个线程可以多次获得同一把锁；ReentrantLock和关键字Synchronized都是可重入锁
 2. 可中断锁：可中断锁时指线程在获取锁的过程中，是否可以相应线程中断操作。synchronized是不可中断的，ReentrantLock是可中断的
-3. 公平锁和非公平锁：公平锁是指多个线程尝试获取同一把锁的时候，获取锁的顺序按照线程到达的先后顺序获取，而不是随机插队的方式获取。synchronized是非公平锁，而ReentrantLock是两种都可以实现，不过默认是非公平锁  
+3. 公平锁和非公平锁：公平锁是指多个线程尝试获取同一把锁的时候，获取锁的顺序按照线程到达的先后顺序获取，而不是随机插队的方式获取。synchronized是非公平锁，而ReentrantLock是两种都可以实现，不过默认是非公平锁
+4. ReentrantLock可以实现公平锁和非公平锁
+5. ReentrantLock默认实现的是非公平锁
+6. ReentrantLock的获取锁和释放锁必须成对出现，锁了几次，也要释放几次
+7. 释放锁的操作必须放在finally中执行
+8. lockInterruptibly()实例方法可以相应线程的中断方法，调用线程的interrupt()方法时，lockInterruptibly()方法会触发 InterruptedException异常
+9. 关于 InterruptedException异常说一下，看到方法声明上带有 throwsInterruptedException，表示该方法可以相应线程中断，调用线程的interrupt()方法时，这些方法会触发 InterruptedException异常，触发InterruptedException时，线程的中断中断状态会被清除。所以如果程序由于调用 interrupt()方法而触发 InterruptedException异常，线程的标志由默认的false变为ture，然后又变为false
+10. 实例方法tryLock()获会尝试获取锁，会立即返回，返回值表示是否获取成功
+11. 实例方法tryLock(long timeout, TimeUnit unit)会在指定的时间内尝试获取锁，指定的时间内是否能够获取锁，都会返回，返回值表示是否获取锁成功，该方法会响应线程的中断  
 ## * ReentrantLock获取锁的过程是可中断的
 `1. ReentrankLock中必须使用实例方法 lockInterruptibly()获取锁时，在线程调用interrupt()方法之后，才会引发 InterruptedException异常`  
 `2. 线程调用interrupt()之后，线程的中断标志会被置为true`  
 `3. 触发InterruptedException异常之后，线程的中断标志有会被清空，即置为false`  
 `4. 所以当线程调用interrupt()引发InterruptedException异常，中断标志的变化是:false->true->false`  
+
+***
+
+# 8. JUC（java.util.concurrent包）中的Condition对象
+1. 使用condition的步骤：创建condition对象，获取锁，然后调用condition的方法
+2. 一个ReentrantLock支持创建多个condition对象
+3. void await() throwsInterruptedException;方法会释放锁，让当前线程等待，支持唤醒，支持线程中断
+4. void awaitUninterruptibly();方法会释放锁，让当前线程等待，支持唤醒，不支持线程中断
+5. long awaitNanos(longnanosTimeout) throwsInterruptedException;参数为纳秒，此方法会释放锁，让当前线程等待，支持唤醒，支持中断。超时之后返回的，结果为负数；超时之前被唤醒返回的，结果为正数（表示返回时距离超时时间相差的纳秒数）
+6. boolean await(longtime,TimeUnitunit) throwsInterruptedException;方法会释放锁，让当前线程等待，支持唤醒，支持中断。超时之后返回的，结果为false；超时之前被唤醒返回的，结果为true
+7. boolean awaitUntil(Datedeadline) throwsInterruptedException;参数表示超时的截止时间点，方法会释放锁，让当前线程等待，支持唤醒，支持中断。超时之后返回的，结果为false；超时之前被唤醒返回的，结果为true
+8. void signal();会唤醒一个等待中的线程，然后被唤醒的线程会被加入同步队列，去尝试获取锁
+9. void signalAll();会唤醒所有等待中的线程，将所有等待中的线程加入同步队列，然后去尝试获取锁
