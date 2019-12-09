@@ -95,3 +95,9 @@
 ***
 
 # 10. JUC中的Semaphore（信号量）
+Semaphore（信号量）为多线程协作提供了更为强大的控制方法，前面的文章中我们学了synchronized和重入锁ReentrantLock，这2种锁一次都只能允许一个线程访问一个资源，而信号量可以控制有多少个线程可以访问特定的资源。
+> Semaphore常用场景：限流
+
+***
+
+# 11. JUC中等待多线程完成的工具类CountDownLatch
