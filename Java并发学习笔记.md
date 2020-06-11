@@ -27,6 +27,7 @@ class VolatileFeaturesExample {
         temp += 1L;                  //普通写操作
         set(temp);                   //调用已同步的写方法
     }
+
     public synchronized long get() { 
     //对单个的普通变量的读用同一个监视器同步
         return vl;
