@@ -14,6 +14,25 @@
 # 3. volatile修饰共享变量
 1. 线程中读取的时候，每次读取都会去主内存中读取共享变量最新的值，然后将其复制到工作内存
 2. 线程中修改了工作内存中变量的副本，修改之后会立即刷新到主内存
+```
+class VolatileFeaturesExample {
+    long vl = 0L;               // 64位的long型普通变量
+
+    public synchronized void set(long l) {     //对单个的普通 变量的写用同一个监视器同步
+        vl = l;
+    }
+
+    public void getAndIncrement () { //普通方法调用
+        long temp = get();           //调用已同步的读方法
+        temp += 1L;                  //普通写操作
+        set(temp);                   //调用已同步的写方法
+    }
+    public synchronized long get() { 
+    //对单个的普通变量的读用同一个监视器同步
+        return vl;
+    }
+}
+```
 
 ***
 
